@@ -1,11 +1,13 @@
 {
   "name": "workflows-demo-service",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Demo service that consumes the reusable workflows in jkayodeabusi/platform-workflows",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "lint": "node scripts/lint.mjs",
     "test": "node --test \"test/unit/*.test.mjs\"",
