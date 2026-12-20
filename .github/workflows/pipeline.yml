@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: jkayodeabusi/platform-workflows/.github/workflows/ci.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    uses: jkayodeabusi/platform-workflows/.github/workflows/ci.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
     with:
       language: node
       language-version: "22"
@@ -27,7 +27,7 @@ jobs:
 
   # Security workflow 1 of 4: the codebase group. Each input switches on one pipeline.
   security-codebase:
-    uses: jkayodeabusi/platform-workflows/.github/workflows/security-codebase.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    uses: jkayodeabusi/platform-workflows/.github/workflows/security-codebase.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
     permissions:
       contents: read
       security-events: write
@@ -50,12 +50,12 @@ jobs:
       # off here: require-signed-commits (commit integrity), SNYK_TOKEN (Snyk)
 
   workflow-lint:
-    uses: jkayodeabusi/platform-workflows/.github/workflows/workflow-lint.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    uses: jkayodeabusi/platform-workflows/.github/workflows/workflow-lint.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
 
   deploy-dev:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: [ci, security-codebase, workflow-lint]
-    uses: jkayodeabusi/platform-workflows/.github/workflows/deploy.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    uses: jkayodeabusi/platform-workflows/.github/workflows/deploy.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
     with:
       environment: dev
       artifact-name: build
@@ -63,7 +63,7 @@ jobs:
 
   deploy-staging:
     needs: deploy-dev
-    uses: jkayodeabusi/platform-workflows/.github/workflows/deploy.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    uses: jkayodeabusi/platform-workflows/.github/workflows/deploy.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
     with:
       environment: staging
       artifact-name: build
@@ -73,7 +73,7 @@ jobs:
   # Security workflow 3 of 4: the dynamic group, against the running app.
   security-dynamic:
     needs: deploy-staging
-    uses: jkayodeabusi/platform-workflows/.github/workflows/security-dynamic.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    uses: jkayodeabusi/platform-workflows/.github/workflows/security-dynamic.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
     permissions:
       contents: read
       security-events: write
@@ -88,7 +88,7 @@ jobs:
 
   deploy-prod:
     needs: security-dynamic
-    uses: jkayodeabusi/platform-workflows/.github/workflows/deploy.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    uses: jkayodeabusi/platform-workflows/.github/workflows/deploy.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
     with:
       environment: prod
       artifact-name: build

@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   release:
-    uses: jkayodeabusi/platform-workflows/.github/workflows/release.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    uses: jkayodeabusi/platform-workflows/.github/workflows/release.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
     permissions:
       contents: write
       pull-requests: write
@@ -25,7 +25,7 @@ jobs:
   security-artifact:
     needs: release
     if: needs.release.outputs.release-created == 'true'
-    uses: jkayodeabusi/platform-workflows/.github/workflows/security-artifact.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    uses: jkayodeabusi/platform-workflows/.github/workflows/security-artifact.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
     permissions:
       contents: read
       packages: write

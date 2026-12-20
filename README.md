@@ -20,7 +20,7 @@ input in the caller's `with:` block.
 
 ```yaml
 security-codebase:
-  uses: jkayodeabusi/platform-workflows/.github/workflows/security-codebase.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+  uses: jkayodeabusi/platform-workflows/.github/workflows/security-codebase.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
   permissions:          # the caller grants what the reusable workflow's jobs need
     contents: read
     security-events: write

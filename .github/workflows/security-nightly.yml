@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   codebase-rescan:
-    uses: jkayodeabusi/platform-workflows/.github/workflows/security-codebase.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    uses: jkayodeabusi/platform-workflows/.github/workflows/security-codebase.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
     permissions:
       contents: read
       security-events: write
@@ -23,7 +23,7 @@ jobs:
       fail-on-findings: false
 
   runtime:
-    uses: jkayodeabusi/platform-workflows/.github/workflows/security-runtime.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    uses: jkayodeabusi/platform-workflows/.github/workflows/security-runtime.yml@984bfa584e6f85871ff11fc034be0470d4e0d25b # v1
     permissions:
       contents: read
       packages: read
