@@ -5,12 +5,17 @@
   "description": "Demo service that consumes the reusable workflows in jkayodeabusi/platform-workflows",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "lint": "node scripts/lint.mjs",
     "test": "node --test \"test/unit/*.test.mjs\"",
     "test:security": "node --test \"test/security/*.test.mjs\"",
     "build": "node scripts/build.mjs",
     "start": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "lodash": "4.17.20"
   }
 }

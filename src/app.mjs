@@ -12,3 +12,6 @@ for (const s of services) {
   li.textContent = `${s.name}: ${s.state}`;
   list.append(li);
 }
+
+// SEEDED FINDING: writes the URL fragment into the page as HTML (DOM XSS).
+document.getElementById("note").innerHTML = decodeURIComponent(location.hash.slice(1));
