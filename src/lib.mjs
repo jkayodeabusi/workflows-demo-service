@@ -14,3 +14,9 @@ export function summarize(services) {
   const down = services.filter((s) => s.state !== "operational").length;
   return down === 0 ? "All systems operational" : `${down} of ${services.length} services need attention`;
 }
+
+export function formatUpdated(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Last updated: unknown";
+  return `Last updated: ${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}

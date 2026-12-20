@@ -1,7 +1,17 @@
 {
+  "updated": "2026-12-20T23:00:00Z",
   "services": [
-    { "name": "API", "state": "operational" },
-    { "name": "Payments", "state": "operational" },
-    { "name": "Notifications", "state": "degraded" }
+    {
+      "name": "API",
+      "state": "operational"
+    },
+    {
+      "name": "Payments",
+      "state": "operational"
+    },
+    {
+      "name": "Notifications",
+      "state": "degraded"
+    }
   ]
 }
