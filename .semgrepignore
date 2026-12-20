@@ -1,0 +1,4 @@
+# Test fixtures that are insecure on purpose: root-pod must FAIL the Kyverno policy test.
+policies/kyverno/resources.yaml
+node_modules/
+dist/

@@ -5,6 +5,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7 # let new releases age a week before updating
     groups:
       actions:
         patterns: ["*"]
@@ -13,6 +15,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7 # let new releases age a week before updating
     open-pull-requests-limit: 10
     groups:
       minor-and-patch:
