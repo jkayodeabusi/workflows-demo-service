@@ -1,0 +1,6 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #24262a; color: #d5d7da; }
+main { max-width: 640px; margin: 48px auto; padding: 0 24px; }
+h1 { color: #e3e4e5; }
+li { list-style: none; padding: 12px 16px; margin: 8px 0; border-radius: 8px; background: #2e3034; }
+li[data-state="degraded"] { border-left: 6px solid #f28b82; }
+li[data-state="operational"] { border-left: 6px solid #7bc47f; }

@@ -1,0 +1,12 @@
+{
+  "system": "workflows-demo-service status page",
+  "updated": "2026-12-20",
+  "assets": ["status.json (public data)", "container image in GHCR", "network rules in infra/"],
+  "trust_boundaries": ["browser <-> static host", "GitHub Actions <-> GHCR", "internet <-> NSG"],
+  "threats": [
+    { "id": "T1", "stride": "Tampering", "threat": "status data rendered as HTML (XSS)", "mitigation": "textContent only, CSP script-src 'self', lint bans innerHTML" },
+    { "id": "T2", "stride": "Tampering", "threat": "image replaced in the registry", "mitigation": "cosign keyless signature + build provenance, verified before deploy" },
+    { "id": "T3", "stride": "Elevation of privilege", "threat": "container runs as root", "mitigation": "USER 101, runAsNonRoot, Kyverno admission policy" },
+    { "id": "T4", "stride": "Information disclosure", "threat": "management ports open to the internet", "mitigation": "NSG allows 443 only, Checkov in security-codebase" }
+  ]
+}

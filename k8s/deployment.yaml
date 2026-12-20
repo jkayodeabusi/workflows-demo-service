@@ -1,0 +1,43 @@
+# Checked by Kubescape (k8s-manifests-path: k8s) and Conftest (policy-dir: policy).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: status-web
+  namespace: status
+  labels: { app: status-web }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: status-web }
+  template:
+    metadata:
+      labels: { app: status-web }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: web
+          # Placeholder digest: replace with the digest security-artifact signed (the release run summary shows it).
+          image: ghcr.io/jkayodeabusi/workflows-demo-service@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            privileged: false
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 64Mi }
+          livenessProbe:
+            httpGet: { path: /, port: 8080 }
+          readinessProbe:
+            httpGet: { path: /, port: 8080 }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: {}

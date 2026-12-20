@@ -1,0 +1,41 @@
+# Nightly: rescan code for new CVEs and run security workflow 4 of 4 (the runtime group)
+# against what is already deployed.
+name: security-nightly
+
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  codebase-rescan:
+    uses: jkayodeabusi/platform-workflows/.github/workflows/security-codebase.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+      pull-requests: read
+    with:
+      iac-directory: infra
+      fail-on-findings: false
+
+  runtime:
+    uses: jkayodeabusi/platform-workflows/.github/workflows/security-runtime.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+      id-token: write
+      actions: read
+    with:
+      # Continuous rescanning: set the repo variable DEPLOYED_IMAGES after the first release,
+      # e.g. ["ghcr.io/jkayodeabusi/workflows-demo-service:0.2"]. Empty skips the job.
+      images: ${{ vars.DEPLOYED_IMAGES }}
+      kyverno-tests-dir: policies/kyverno   # admission policy tests
+      falco-rules: falco/rules.yaml         # runtime detection rules
+      pentest-target: https://jkayodeabusi.github.io/workflows-demo-service/  # scheduled pentest (Nuclei)
+      run-scorecard: true                   # compliance reporting (OpenSSF Scorecard)
+      # off here: CSPM and secret expiry (need a cloud login), chaos testing

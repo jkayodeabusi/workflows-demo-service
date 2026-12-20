@@ -1,0 +1,95 @@
+# Every push and pull request. Calls the reusable workflows in platform-workflows,
+# pinned to the v1 commit SHA (workflow-lint fails anything not pinned to a full SHA).
+#   push / PR : ci + security-codebase + workflow-lint, in parallel
+#   main      : deploy dev -> staging -> security-dynamic on staging -> prod
+name: pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    uses: jkayodeabusi/platform-workflows/.github/workflows/ci.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    with:
+      language: node
+      language-version: "22"
+      artifact-path: dist
+
+  # Security workflow 1 of 4: the codebase group. Each input switches on one pipeline.
+  security-codebase:
+    uses: jkayodeabusi/platform-workflows/.github/workflows/security-codebase.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+      pull-requests: read
+    with:
+      # on by default: secret detection (TruffleHog), SCA (Trivy), IaC scanning (Checkov)
+      iac-directory: infra
+      codeql-languages: javascript-typescript   # SAST (CodeQL)
+      run-semgrep: true                         # SAST (Semgrep)
+      run-workflow-security: true               # workflow security (zizmor)
+      run-npm-audit: true                       # SCA (npm audit)
+      run-dependency-review: true               # dependency review (pull requests)
+      run-license-check: true                   # license compliance (Trivy)
+      policy-dir: policy                        # policy as code (Conftest)
+      policy-files: k8s/deployment.yaml
+      k8s-manifests-path: k8s                   # Kubernetes manifests (Kubescape)
+      threat-model-path: docs/threat-model.json # threat model check
+      architecture-paths: ^(infra|k8s|src)/
+      # off here: require-signed-commits (commit integrity), SNYK_TOKEN (Snyk)
+
+  workflow-lint:
+    uses: jkayodeabusi/platform-workflows/.github/workflows/workflow-lint.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+
+  deploy-dev:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [ci, security-codebase, workflow-lint]
+    uses: jkayodeabusi/platform-workflows/.github/workflows/deploy.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    with:
+      environment: dev
+      artifact-name: build
+      deploy-command: ./scripts/deploy.sh
+
+  deploy-staging:
+    needs: deploy-dev
+    uses: jkayodeabusi/platform-workflows/.github/workflows/deploy.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    with:
+      environment: staging
+      artifact-name: build
+      deploy-command: ./scripts/deploy.sh
+      smoke-test-url: https://jkayodeabusi.github.io/workflows-demo-service/
+
+  # Security workflow 3 of 4: the dynamic group, against the running app.
+  security-dynamic:
+    needs: deploy-staging
+    uses: jkayodeabusi/platform-workflows/.github/workflows/security-dynamic.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    permissions:
+      contents: read
+      security-events: write
+    with:
+      target-url: https://jkayodeabusi.github.io/workflows-demo-service/
+      dast-mode: baseline                       # DAST (ZAP, passive)
+      regression-command: npm run test:security # security regression
+      # TLS (testssl.sh) runs because target-url is https://
+      # Report-only: GitHub Pages cannot set response headers, so ZAP's header warnings
+      # would block every deploy. Flip to true on a host you control.
+      fail-on-findings: false
+
+  deploy-prod:
+    needs: security-dynamic
+    uses: jkayodeabusi/platform-workflows/.github/workflows/deploy.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    with:
+      environment: prod
+      artifact-name: build
+      deploy-command: ./scripts/deploy.sh

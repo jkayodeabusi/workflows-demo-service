@@ -1,0 +1,7 @@
+{
+  "services": [
+    { "name": "API", "state": "operational" },
+    { "name": "Payments", "state": "operational" },
+    { "name": "Notifications", "state": "degraded" }
+  ]
+}

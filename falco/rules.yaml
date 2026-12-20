@@ -1,0 +1,8 @@
+# Runtime detection rule for the cluster. security-runtime.yml validates it with
+# `falco --validate` (falco-rules: falco/rules.yaml) before it ships.
+- rule: Shell started in status-web container
+  desc: The status-web image serves static files only; a shell inside it means someone is poking around.
+  condition: evt.type in (execve, execveat) and container.id != host and k8s.ns.name = "status" and proc.name in (sh, bash, ash)
+  output: "Shell in status-web (user=%user.name command=%proc.cmdline container=%container.name pod=%k8s.pod.name)"
+  priority: WARNING
+  tags: [container, shell, mitre_execution]

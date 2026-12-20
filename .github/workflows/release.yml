@@ -1,0 +1,41 @@
+# Push to main: release-please keeps a release PR open. Merging it tags the version,
+# writes the changelog, creates the GitHub release and pushes the image to GHCR.
+# Security workflow 2 of 4 (the artifact group) then checks that exact image digest.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: jkayodeabusi/platform-workflows/.github/workflows/release.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    permissions:
+      contents: write
+      pull-requests: write
+      packages: write
+      id-token: write
+    with:
+      release-type: node
+      publish-ghcr: true
+
+  security-artifact:
+    needs: release
+    if: needs.release.outputs.release-created == 'true'
+    uses: jkayodeabusi/platform-workflows/.github/workflows/security-artifact.yml@8b9b9961fe5adf7afa9bdfdde783b6e3713e423f # v1
+    permissions:
+      contents: read
+      packages: write
+      security-events: write
+      id-token: write
+      attestations: write
+    with:
+      image: ${{ needs.release.outputs.image }}          # image scan, Dockle, vulnerability gate
+      image-digest: ${{ needs.release.outputs.image-digest }} # SBOM, signing, verification
+      dockerfile: Dockerfile                             # Dockerfile hardening (Hadolint)
+      sign: true                                         # cosign keyless + build provenance
+      verify: true                                       # cosign verify + gh attestation verify
+      gate-severity: CRITICAL
