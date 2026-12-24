@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/jkayodeabusi/workflows-demo-service/compare/v1.0.1...v1.0.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* migrate the Kyverno admission policy to a CEL ValidatingPolicy (Kyverno 1.20) ([0122fc9](https://github.com/jkayodeabusi/workflows-demo-service/commit/0122fc95c2874b5ad290f46e4fa9e0bf08782f3c))
+
 ## [1.0.1](https://github.com/jkayodeabusi/workflows-demo-service/compare/v1.0.0...v1.0.1) (2026-12-20)
 
 
